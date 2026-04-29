@@ -1,25 +1,54 @@
-# CODING AGENTS: READ THIS FIRST
+# Robo-ops Live View
 
-This is a **handoff bundle** from Claude Design (claude.ai/design).
+Live operator console for the Billie indoor service robot fleet — built from a Claude Design handoff. Vite + React.
 
-A user mocked up designs in HTML/CSS/JS using an AI design tool, then exported this bundle so a coding agent can implement the designs for real.
+The primary screen is the **Cinema** layout: full-bleed live camera with LIDAR overlay, SLAM map, drive panel, telemetry HUD, and the Billie Boss agent sidebar (Agent / Flow / Arm / Log tabs).
 
-## What you should do — IMPORTANT
+## Develop
 
-**Read the chat transcripts first.** There are 1 chat transcript(s) in `chats/`. The transcripts show the full back-and-forth between the user and the design assistant — they tell you **what the user actually wants** and **where they landed** after iterating. Don't skip them. The final HTML files are the output, but the chat is where the intent lives.
+```bash
+npm install
+npm run dev
+```
 
-**Read `project/Robot Live View.html` in full.** The user had this file open when they triggered the handoff, so it's almost certainly the primary design they want built. Read it top to bottom — don't skim. Then **follow its imports**: open every file it pulls in (shared components, CSS, scripts) so you understand how the pieces fit together before you start implementing.
+Open the local URL. Default tab is **Home** — click **Operator Console** in the top nav for the live robot view. Press `Ctrl+?` for the Tweaks panel (layout swap, accent color, LIDAR toggle, arm placement).
 
-**If anything is ambiguous, ask the user to confirm before you start implementing.** It's much cheaper to clarify scope up front than to build the wrong thing.
+## Build
 
-## About the design files
+```bash
+npm run build      # outputs dist/
+npm run preview    # serves dist/ locally
+```
 
-The design medium is **HTML/CSS/JS** — these are prototypes, not production code. Your job is to **recreate them pixel-perfectly** in whatever technology makes sense for the target codebase (React, Vue, native, whatever fits). Match the visual output; don't copy the prototype's internal structure unless it happens to fit.
+For non-GitHub-Pages targets (Netlify, Vercel, local preview), pass `VITE_BASE=/`:
 
-**Don't render these files in a browser or take screenshots unless the user asks you to.** Everything you need — dimensions, colors, layout rules — is spelled out in the source. Read the HTML and CSS directly; a screenshot won't tell you anything they don't.
+```bash
+VITE_BASE=/ npm run build
+```
 
-## Bundle contents
+## Deploy
 
-- `README.md` — this file
-- `chats/` — conversation transcripts (read these!)
-- `project/` — the `robo-ops` project files (HTML prototypes, assets, components)
+This repo deploys to **GitHub Pages** automatically on every push to `main` via `.github/workflows/pages.yml`. Enable Pages in repo Settings → Pages → Source: "GitHub Actions".
+
+## Project structure
+
+```
+src/
+  main.jsx       — entry; mounts React + provides a mock window.claude.complete
+  App.jsx        — root; layout switcher + Tweaks panel
+  shared.jsx     — primitives (Icon, Panel, Chip, CameraView, MapView, AgentChat, …)
+  liveview.jsx   — all five layouts (Cinema, Operator, Console, Flow-first, Agent+Flow)
+  robotsapp.jsx  — fleet-wide robot registry tab
+  inspections.jsx — customer reports / inspections tab
+  tokens.css     — design tokens
+  index.css      — global styles + tweaks-panel UI
+public/assets/   — camera feed, SLAM map, robot top-down, arm, logos
+```
+
+## Hooking up the agent
+
+`window.claude.complete` is mocked in `src/main.jsx`. Replace the mock with a call to your AI backend (Anthropic Claude API, OpenAI, etc.) for live agent responses.
+
+## Provenance
+
+The original prototype HTML/JSX from the design handoff lives in `project/`. The implementation in `src/` is the production-ready Vite port.
